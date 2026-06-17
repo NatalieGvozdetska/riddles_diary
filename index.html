@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Diary of Tom Riddle - Magical AI Chat</title>
+    <meta name="description" content="An immersive Harry Potter themed AI chat wrapper modeled after Tom Riddle's Diary, featuring magical writing animations, inkwell refills, and Web Audio soundtrack.">
+    <!-- Google Fonts: Cinzel for headers, Tangerine for Tom Riddle's script, Caveat for User writing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Immersive Desktop Desk Setting -->
+    <div id="desk" class="desk">
+        <!-- Ambient Mystical Particles -->
+        <div id="mystical-dust" class="dust-container"></div>
+
+        <!-- Left Shelf (Bookshelf Drawer) Toggle Button -->
+        <button id="bookshelf-toggle" class="desk-btn brass-btn" title="Open Bookshelf" aria-label="Toggle Bookshelf">
+            <span class="btn-icon">📚</span>
+            <span class="btn-text">Memories</span>
+        </button>
+
+        <!-- Right Side Settings Toggle Button -->
+        <button id="settings-toggle" class="desk-btn brass-btn" title="Settings & API Key" aria-label="Toggle Settings">
+            <span class="btn-icon">⚙️</span>
+            <span class="btn-text">Settings</span>
+        </button>
+
+        <!-- Main Workspace: The Diary -->
+        <main class="diary-wrapper">
+            <div id="diary" class="diary closed">
+                <!-- Book Cover (Visible when closed) -->
+                <div class="diary-cover-front" id="diary-cover">
+                    <div class="leather-bg"></div>
+                    <div class="brass-corners">
+                        <div class="corner top-left"></div>
+                        <div class="corner top-right"></div>
+                        <div class="corner bottom-left"></div>
+                        <div class="corner bottom-right"></div>
+                    </div>
+                    <div class="embossed-title">
+                        <h1>T. M. Riddle</h1>
+                        <p class="diary-subtitle">Diary</p>
+                    </div>
+                    <button id="open-diary-btn" class="open-book-btn">Open Diary</button>
+                </div>
+
+                <!-- Book Inside Pages (Visible when open) -->
+                <div class="diary-pages">
+                    <div class="parchment-bg"></div>
+                    
+                    <!-- Skeuomorphic book divisions -->
+                    <div class="visual-page left-page"></div>
+                    <div class="diary-spine"></div>
+                    <div class="visual-page right-page"></div>
+                    
+                    <!-- Flowing Columns Viewport (Left and Right Continuous Flow) -->
+                    <div class="diary-flow-viewport" id="flow-viewport">
+                        <div class="diary-flow-content" id="flow-content">
+                            <!-- All historical exchanges inside active diary -->
+                            <div id="flow-history" class="flow-history-group"></div>
+                            
+                            <!-- The current active exchange (typing or bleeding response) -->
+                            <div class="current-writing-flow" id="current-writing-flow">
+                                <!-- Riddle's Bleeding Response Container -->
+                                <div class="riddle-response-container" id="riddle-response-box">
+                                    <p id="riddle-text" class="riddle-script"></p>
+                                </div>
+                                
+                                <!-- User Active Input View -->
+                                <div class="user-writing-container" id="user-writing-box">
+                                    <p id="user-text" class="user-script"></p>
+                                    <span class="writing-caret" id="writing-caret">|</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Page Flip Overlay Sheet -->
+                    <div class="page-flip-sheet" id="page-flip-sheet"></div>
+
+                    <!-- Page Turn Navigation: Bent bottom-left corner and right-side ribbon bookmark -->
+                    <div class="dog-ear bottom-left closed" id="dog-ear-back" title="Turn Page Back"></div>
+                    <button id="next-page-btn" class="ribbon-btn next closed" title="Turn Page Forward">»</button>
+                    
+                    <!-- Page Inkwell with Quill resting inside -->
+                    <div id="page-inkwell" class="page-inkwell-container" title="Dip your quill!">
+                        <div class="page-inkwell-liquid"></div>
+                        <div class="page-inkwell-reflection"></div>
+                        <div class="page-quill" id="page-quill"></div>
+                    </div>
+
+                    <!-- Active Title and Ink Status overlay (floating at top of inside diary) -->
+                    <div class="diary-overlay-header">
+                        <span class="active-diary-title cinzel-font" id="current-diary-title">Memory I</span>
+                        <div class="page-ink-status" title="Ink remaining in quill">
+                            <span class="ink-icon">✒️</span>
+                            <div class="ink-bar-container">
+                                <div class="ink-bar" id="ink-meter-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Help Tooltip Overlay -->
+                    <div class="diary-help-tooltip" id="diary-help-tooltip">
+                        Click pages to write... Enter to send...
+                    </div>
+
+                    <!-- Hidden Input Layer -->
+                    <div class="input-layer">
+                        <textarea id="diary-textarea" class="visually-hidden" autocomplete="off" placeholder="Write in the diary..." maxlength="280"></textarea>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bookshelf Sidebar (List of past diaries) -->
+        <aside id="bookshelf" class="bookshelf closed" aria-label="Bookshelf of Memories">
+            <div class="bookshelf-header">
+                <h3 class="cinzel-font">Library of Memories</h3>
+                <button id="close-bookshelf" class="close-btn" aria-label="Close Bookshelf">&times;</button>
+            </div>
+            <div class="bookshelf-content">
+                <button id="new-diary-btn" class="brass-btn full-width">
+                    <span class="btn-icon">✨</span> New Memory
+                </button>
+                <div class="diary-list" id="diaries-list">
+                    <!-- Dynamic diaries list will go here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-overlay closed">
+            <div class="modal brass-border">
+                <div class="modal-header">
+                    <h3 class="cinzel-font">Dark Arts Settings</h3>
+                    <button id="close-settings" class="close-btn" aria-label="Close Settings">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="gemini-key-input">Gemini API Key</label>
+                        <input type="password" id="gemini-key-input" placeholder="AIZA..." />
+                        <p class="help-text">Leave blank to use Offline Simulation Mode (pre-scripted Riddle responses).</p>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="music-toggle">Hedwig's Theme (Synth Background Music)</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="music-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="sfx-toggle">Sound Effects (Quill, Page turns, Water dip)</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="sfx-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="riddle-pitch">Riddle's Whisper Pitch</label>
+                        <input type="range" id="riddle-pitch" min="0.5" max="2.0" step="0.1" value="1.0">
+                        <p class="help-text">Adjust the pitch of Riddle's magical whispering response sounds.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-settings-btn" class="brass-btn">Seal Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Context Quill for Desktop Cursor -->
+        <div id="quill-pointer" class="quill-pointer"></div>
+
+        <!-- Global Audio Control Bar (Footer status indicator) -->
+        <footer class="audio-control-bar">
+            <button id="global-mute-btn" class="audio-toggle-btn" title="Toggle Sound">
+                <span id="mute-icon">🔊</span>
+            </button>
+            <div class="music-note-animation" id="music-notes">
+                <span>♪</span><span>♫</span><span>♩</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
